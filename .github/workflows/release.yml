@@ -1,6 +1,6 @@
 # Builds ASCII Playground for the Asciiverse catalog: one archive per target,
 # named <id>-<target>.tar.gz (Linux, macOS) or .zip (Windows), plus a
-# SHA256SUMS file, attached to a GitHub release (hub/catalog/SCHEMA.md,
+# SHA256SUMS file, attached to a published GitHub release (hub/catalog/SCHEMA.md,
 # release.source = "github").
 #
 # Tags look like v2026.11.28-av.1. Linux builds run in Alpine, so the binaries
