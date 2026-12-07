@@ -6,3 +6,6 @@ node_modules
 
 # Local symlink to ../play.font (licensed font, never committed)
 css
+
+# Rust build (Asciiverse terminal port)
+/target

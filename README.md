@@ -1,3 +1,42 @@
+# ASCII Playground, in the terminal
+
+**One function, called once for every character on the screen, thirty times a second.**
+
+That is the whole trick of Andreas Gysin's [ASCII Playground](https://play.ertdfgcvb.xyz): a shader that draws with letters instead of pixels. This is the playground's runner ported to Rust for the [Asciiverse](https://asciiverse.sh), with twelve of its programs, so they live in a terminal instead of a browser tab:
+
+- **Slime Dish** (zspotter): fifteen hundred slime-mould agents sniff out each other's trails and weave a living net across a petri dish; hold the button down and lean in with a magnifying glass
+- **Chroma Spiral**: letters swirl through deep pink, red, blue and orange like paint stirred in a pot
+- **Numbers**: fat CGA digits zoom in and out of the screen, counting in waves row by row
+- **Wobbly**: rings of SDF donuts twist and pulse in orange and royal blue
+- **Box fun**: a wall of Turbo Vision windows drifts and bobs, spelling out Jenny Holzer's REPETITION IS THE BEST WAY TO LEARN
+- **Stacked sin waves** (Raurir): four shades of block ink pour down the screen like a curtain in the wind
+- **oeö** (nkint): a triangle of *e* and a square of *o* slide over each other and where they meet, *ö*; after Ernst Jandl's 1964 poem
+- **Balls**: twelve soft blobs melt into each other and pull apart again
+- **Sin Sin**: square and rounded pipe corners ripple into mazes and waves
+- **Dyna**: Paul Haeberli's 1989 Dynadraw, a heavy pen on a spring that paints soft strokes behind your mouse
+- **Circle**: a ring of letters ripples open and shut behind a barcode of bars
+- **Mod Xor**: modulo and xor turn into an endless weave of box-drawing threads
+
+It plays them one after another, twenty seconds each, and shows each piece's name in the corner.
+
+## Keys
+
+- **left/right** or **n/p**: the previous or next program (it then stays there; **a** turns the slideshow back on)
+- **space**: pause
+- **the mouse**, or **up/down**, **shift+left/right** and **h j k l**: the cursor, for the programs that follow it; **click**, **enter** or **x** presses it (hold it in Slime Dish to magnify). Left alone, the cursor wanders by itself
+- **i**: the playground's info window (frame rate, time, size, cursor), dragged by its title bar
+- **q** or **Esc**: quit
+
+`ascii-playground --list` names the programs, `ascii-playground --program slime_dish` opens one and stays there.
+
+## Built from
+
+`src/main.rs` (the terminal) and `src/run.rs` (the runner) are new; every `.rs` file under `src/core`, `src/modules` and `src/programs` is the port of the `.js` file beside it, under the same names. `PATCHES.md` lists every change. Build it with `cargo build --release`. Licensed like the original, Apache-2.0.
+
+The original README follows.
+
+---
+
 # play.core
 
 Core of the live-code [ASCII Playground](https://play.ertdfgcvb.xyz): the program runner, the renderers and the modules.

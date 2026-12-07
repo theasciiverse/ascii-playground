@@ -1,0 +1,25 @@
+[package]
+name = "ascii-playground"
+version = "2026.11.28"
+edition = "2021"
+description = "Andreas Gysin's ASCII Playground in the terminal: one function per character, a gallery of living text"
+license = "Apache-2.0"
+
+[[bin]]
+name = "ascii-playground"
+path = "src/main.rs"
+
+[dependencies]
+crossterm = "0.29"
+fastrand = "2"
+log = "0.4"
+env_logger = "0.11"
+
+[target.'cfg(unix)'.dependencies]
+signal-hook = "0.3"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

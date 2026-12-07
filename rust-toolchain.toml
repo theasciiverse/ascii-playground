@@ -1,0 +1,5 @@
+# Rust 1.99 and 1.100 hang compiling some crates (rust-lang/rust#164727);
+# 1.93.1 is the release the Asciiverse workflows pin
+[toolchain]
+channel = "1.93.1"
+profile = "minimal"
