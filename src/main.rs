@@ -356,6 +356,7 @@ fn main() -> io::Result<()> {
     for sig in [signal_hook::consts::SIGTERM, signal_hook::consts::SIGHUP, signal_hook::consts::SIGINT] {
         signal_hook::flag::register(sig, Arc::clone(&stop))?;
     }
+    watchdog(Arc::clone(&stop));
 
     let truecolor = std::env::var("COLORTERM").map(|v| v.contains("truecolor") || v.contains("24bit")).unwrap_or(false)
         || std::env::var_os("WT_SESSION").is_some()
@@ -397,6 +398,57 @@ fn main() -> io::Result<()> {
     result
 }
 
+/// Makes sure the program ends when it should even if the main loop is
+/// stuck: after a signal it gives the loop a quarter second to put the
+/// terminal back, then exits; and it exits as soon as the terminal itself
+/// is gone (the pane or window closed, the tty hung up), when crossterm's
+/// input poll can spin instead of returning an error: the main loop goes
+/// round every frame (30 or 60 a second, paused or not), so a loop that
+/// has not come round for a second is stuck there.
+static BEAT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+fn watchdog(stop: Arc<AtomicBool>) {
+    std::thread::spawn(move || {
+        let mut since: Option<Instant> = None;
+        let (mut last, mut last_t) = (0, Instant::now());
+        loop {
+            let b = BEAT.load(Ordering::Relaxed);
+            if b != last {
+                (last, last_t) = (b, Instant::now());
+            } else if b > 0 && last_t.elapsed() > Duration::from_secs(1) {
+                log::info!("watchdog: main loop stuck for a second (terminal gone?), exiting");
+                restore_and_exit(1);
+            }
+            std::thread::sleep(Duration::from_millis(100));
+            if stop.load(Ordering::Relaxed) {
+                let t = *since.get_or_insert_with(Instant::now);
+                if t.elapsed() > Duration::from_millis(250) {
+                    log::info!("watchdog: main loop did not end after the signal, exiting");
+                    restore_and_exit(0);
+                }
+            }
+            if terminal::size().is_err() {
+                log::info!("watchdog: the terminal is gone, exiting");
+                std::process::exit(0);
+            }
+        }
+    });
+}
+
+fn restore_and_exit(code: i32) -> ! {
+    let mut out = io::stdout();
+    let _ = crossterm::execute!(
+        out,
+        event::DisableMouseCapture,
+        SetAttribute(Attribute::Reset),
+        crossterm::style::ResetColor,
+        cursor::Show,
+        terminal::LeaveAlternateScreen
+    );
+    let _ = terminal::disable_raw_mode();
+    std::process::exit(code)
+}
+
 fn play(screen: &mut Screen, stop: &AtomicBool, start: usize, picked: bool) -> io::Result<()> {
     let (w, h) = terminal::size()?;
     let (mut cols, mut rows) = (w as usize, h as usize);
@@ -408,6 +460,7 @@ fn play(screen: &mut Screen, stop: &AtomicBool, start: usize, picked: bool) -> i
     let mut last = Instant::now();
     let mut next_snapshot = 0.5;
     loop {
+        BEAT.fetch_add(1, Ordering::Relaxed);
         if stop.load(Ordering::Relaxed) {
             log::info!("signal, quitting");
             return Ok(());

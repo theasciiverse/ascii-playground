@@ -60,7 +60,11 @@ Changed for the terminal:
   writes a JS typed array ignores are skipped.
 - It runs on the alternate screen at the program's frame rate (30 or 60),
   redraws only cells that change, follows a resize, and puts the terminal
-  back on SIGTERM, SIGHUP, Ctrl+C or a panic.
+  back on SIGTERM, SIGHUP, Ctrl+C or a panic. A watchdog thread makes
+  sure it ends even when the terminal goes away under it (a closed pane
+  or window, a hung-up tty), where crossterm's input poll can spin instead
+  of failing: a quarter second after a signal, or when the main loop has
+  not come round for a second, it restores what it can and exits.
 - `--bench [WxH]` renders 300 frames of every program off screen and
   prints the time a frame; `RUST_LOG=debug ascii-playground
   2>ascii-playground.log` writes a session log (every input event,
