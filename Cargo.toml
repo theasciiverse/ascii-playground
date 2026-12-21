@@ -1,6 +1,6 @@
 [package]
 name = "ascii-playground"
-version = "2026.11.28"
+version = "2026.12.11"
 edition = "2021"
 description = "Andreas Gysin's ASCII Playground in the terminal: one function per character, a gallery of living text"
 license = "Apache-2.0"

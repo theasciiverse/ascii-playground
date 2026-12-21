@@ -63,7 +63,7 @@ dependencies = [
 
 [[package]]
 name = "ascii-playground"
-version = "2026.11.28"
+version = "2026.12.11"
 dependencies = [
  "crossterm",
  "env_logger",

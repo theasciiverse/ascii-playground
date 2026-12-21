@@ -103,6 +103,8 @@ pub trait Program {
     }
     fn post(&mut self, context: &Context, buffer: &mut Buffer) {}
     fn pointer_down(&mut self, context: &Context, event: &PointerEvent) {}
+    /// On the first frame and when cols or rows change, before the events and pre()
+    fn resize(&mut self, context: &Context) {}
     /// The program's Desktop, for programs that open the info window
     fn desktop(&mut self) -> Option<&mut crate::modules::window::Desktop> {
         None
@@ -129,6 +131,7 @@ pub struct Runner {
     fps_frames: u32,
     fps_t: f64,
     clock: f64,
+    sized: bool,
 }
 
 pub const METRICS: Metrics = Metrics { cell_width: 8.0, line_height: 16.0, aspect: 0.5 };
@@ -148,14 +151,19 @@ impl Runner {
             fps_frames: 0,
             fps_t: 0.0,
             clock: 0.0,
+            sized: false,
         }
     }
 
     /// One frame: dt in ms; `downs` are the pointer presses since the last frame
     pub fn render_frame(&mut self, dt: f64, cols: usize, rows: usize, p: Pointer, downs: &[PointerEvent]) {
-        if cols != self.buffer.width || rows != self.buffer.height {
+        let changed = cols != self.buffer.width || rows != self.buffer.height;
+        if changed {
             self.buffer.resize(cols, rows);
         }
+        // Also on the first frame, so resize() can size the data before anything else
+        let resized = changed || !self.sized;
+        self.sized = true;
 
         // the measured frame rate, as task() counts it
         self.clock += dt;
@@ -185,6 +193,11 @@ impl Runner {
             cursor,
             fps: self.fps,
         };
+
+        // Before the events and pre(): data sized to the grid is ready for both
+        if resized {
+            self.program.resize(&context);
+        }
 
         for e in downs {
             self.program.pointer_down(&context, e);

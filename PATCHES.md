@@ -3,8 +3,8 @@
 This is the Asciiverse packaging of Andreas Gysin's play.core, the core of
 the ASCII Playground (github.com/ertdfgcvb/play.core, the `upstream`
 remote; play.ertdfgcvb.xyz). Its history is kept whole, up to upstream's
-commit `9ebc2dd` (2026-11-28, version 2.0.0); everything after it is ours,
-on branch `asciiverse`. Apache License 2.0 (`LICENSE`), like the original.
+commit `fc06151` (2026-12-11, version 2.1.0), merged into ours; everything
+else on branch `asciiverse` is ours. Apache License 2.0 (`LICENSE`), like the original.
 
 ## The terminal port
 
@@ -16,8 +16,10 @@ line where Rust allows:
 
 - `src/run.rs`: `run.js`, the runner. Settings (fps, clear, colours,
   weight), the frozen `context` (frame, time, dt, cols, rows, metrics,
-  cursor with `prev`, fps), `pre`, `main` per cell, `post` and
-  `pointerDown`, clearing before `pre` when there is a `main`.
+  cursor with `prev`, fps), `pre`, `main` per cell, `post`,
+  `pointerDown` and `resize` (on the first frame and when the size
+  changes, before the events and `pre`), clearing before `pre` when there
+  is a `main`.
 - `src/core/buffer.rs`: `buffer.js`, cells merged, never replaced.
   Cells carry a free `value` field for `dyna.js`, which adds one in JS.
 - `src/core/css_colors.rs`: `css_colors.js`, generated from it.
