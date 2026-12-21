@@ -45,13 +45,13 @@ The original README follows.
 
 Core of the live-code [ASCII Playground](https://play.ertdfgcvb.xyz): the program runner, the renderers and the modules.
 
-> **v2** is a rewrite of the runner, with breaking changes in the API (see [Changes](#changes)).\
+> **v2** is a rewrite of the runner, with breaking changes in the API (see the [v2.0.0 notes](https://github.com/ertdfgcvb/play.core/releases/tag/v2.0.0)).\
 > v1 is archived on the [`v1`](https://github.com/ertdfgcvb/play.core/tree/v1) branch (tag `v1.1`).\
 > Programs saved on the playground with v1 keep running with the v1 runner.\
 > \
 > Published on **npm** as [`@ertdfgcvb/play`](https://www.npmjs.com/package/@ertdfgcvb/play) (see [Install](#install)).
 
-![Text, grid, live, code, love, play: letters in generated box-drawing frames](text_grid_live_code_love_play.gif)
+![Text, grid, live, code, love, play: letters in generated box-drawing frames](https://raw.githubusercontent.com/ertdfgcvb/play.core/master/text_grid_live_code_love_play.gif)
 
 ## About
 
@@ -104,7 +104,8 @@ A program can export three optional functions:
 - `post(context)` is called *once per frame*, after `main`, just before rendering;
   it can be used to draw over the buffer (for example a window overlay).
 
-Plus the event handlers `pointerMove`, `pointerDown`, `pointerUp`, `keyDown` and `keyUp`, called with `(context, event)` at the start of a frame.
+Plus the event handlers `pointerMove`, `pointerDown`, `pointerUp`, `keyDown` and `keyUp`, called with `(context, event)` at the start of a frame,
+and `resize(context)`, called on the first frame and whenever `cols` or `rows` change, before the events and `pre`.
 
 Smallest program possible (with an output):
 
@@ -170,6 +171,7 @@ function main(coord, context) {} // every cell, returns the cell content
 function post(       context) {} // every frame
 
 function pointerDown(context, event) {} // also pointerMove, pointerUp, keyDown, keyUp
+function resize(context) {}             // first frame and when cols or rows change
 ```
 
 `coord` holds the coordinates of the cell; the same object is reused for every cell.
@@ -270,17 +272,14 @@ Without a `main()`, or with `settings.clear : false`, the buffer persists from o
 
 ### Data
 
-Data lives in module variables. Arrays sized to the output are reset when the size changes:
+Data lives in module variables. Arrays sized to the output are reset in `resize()`, called on the first frame and when the size changes:
 
 ```js
 const heat = []
 
-export function pre({ cols, rows }) {
-	if (heat.length != cols * rows) {
-		heat.length = cols * rows
-		heat.fill(0)
-	}
-	// ...
+export function resize({ cols, rows }) {
+	heat.length = cols * rows
+	heat.fill(0)
 }
 
 export function main(coord) {
@@ -546,38 +545,7 @@ v2 avoids the open font and metrics issues: the used font face is loaded explici
 
 ## Changes
 
-### 2.0
-
-| v1 | v2 |
-|----|----|
-| `main(coord, context, cursor, buffer, data)` | `main(coord, context)` |
-| `pre(context, cursor, buffer, data)`, `post(...)` | `pre(context)`, `post(context)` |
-| `boot()` | removed: top-level `await` in the module |
-| `run()` returns a promise | `run()` is async and returns a handle |
-| `context.runtime.fps` | `context.fps` |
-| `cursor.p` | `cursor.prev` |
-| buffer: array of cells | `buffer.get()`, `buffer.set()`: writes are merged |
-| `renderer : 'text'` | `renderer : 'dom'` |
-| `restoreState` | `startTime`, `startFrame` |
-| `canvasSize`, `canvasOffset` | removed: the canvas follows its CSS size |
-| program settings override run() settings | run() options override program settings |
-| `calcMetrics()`, `copyContent()` | removed: `context.metrics`, `h.text()` |
-| first frame is 1 | first frame is 0 |
-| `/src/modules/...` imports | `@ertdfgcvb/play/...` (import map or npm) |
-| `drawBox()`, `drawInfo()` (drawbox.js) | `panel()`, `Desktop`, `desk.info()` (window.js) |
-| `buffer.js`, `string.js` | `block.js` (`block()`, `write()`), `text.js` |
-| `canvas.js`, `image.js` | `pixels.js`: `px.resize(w, h).cover(src, aspect)...`, `loadImage()` |
-| `mirrorX()`, `writeTo(data)` | `flipX()`, `px.data` |
-| `load.js` | `loadImage()`, `fetch()` |
-| `Camera.init()` returns a video at once | `await Camera.init()`: resolves when the camera plays |
-| `sort()` | `await sort()`: waits for the font |
-| vec2 / vec3: `norm`, `dist`, `addN`, `mulN`... | `normalize`, `distance`, `add`, `mul`... (a number as second argument) |
-| num: `mod()` is `%` | `mod()` is floored, as GLSL |
-| palettes in `color.js`, `v` for gray | `palettes.js`, `gray` |
-| `sdf.js`, `exportframe.js`, `filedownload.js` | removed (frames: `h.step()` and `h.snapshot()`) |
-| `fps` is a cap only | `fps : 0` is uncapped (vsync) |
-
-Also: one loop for all instances, pause when offscreen, headless mode, snapshots, key events, programs as URLs, programs inside windows, HTML escaping in the DOM renderer, faster canvas renderer, better metrics.
+See the [releases](https://github.com/ertdfgcvb/play.core/releases). The changes from v1 to v2 are in the [v2.0.0 notes](https://github.com/ertdfgcvb/play.core/releases/tag/v2.0.0).
 
 ## Contributors
 
